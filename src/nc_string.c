@@ -126,21 +126,29 @@ _safe_itoa(int base, int64_t val, char *buf)
 {
     char *orig_buf = buf;
     const int32_t is_neg = (val < 0);
+    uint64_t uval;
     *buf-- = 0;
 
+    /*
+     * Take the magnitude in unsigned arithmetic: negating INT64_MIN overflows
+     * and would leave a negative value, whose negative remainder then indexes
+     * before the hex table.
+     */
     if (is_neg) {
-        val = -val;
+        uval = (uint64_t)(-(val + 1)) + 1;
+    } else {
+        uval = (uint64_t) val;
     }
     if (is_neg && base == 16) {
         int ix;
-        val -= 1;
+        uval -= 1;
         for (ix = 0; ix < 16; ++ix)
             buf[-ix] = '0';
     }
 
     do {
-        *buf-- = hex[val % base];
-    } while ((val /= base) != 0);
+        *buf-- = hex[uval % (uint64_t) base];
+    } while ((uval /= (uint64_t) base) != 0);
 
     if (is_neg && base == 10) {
         *buf-- = '-';

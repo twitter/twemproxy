@@ -73,6 +73,27 @@ static void test_config_parsing(void) {
     }
 }
 
+static void test_string_copy_embedded_nul(void) {
+    /* A length-delimited string may contain NUL bytes, so string_copy() must
+     * copy exactly srclen bytes and only append its own terminator.  Copying
+     * with strndup() instead stops at the first NUL and makes the terminator
+     * write overflow the allocation.  Regression test for
+     * https://github.com/twitter/twemproxy/issues/659 */
+    const uint8_t raw[] = {'a', '\0', 'b'};
+    struct string str;
+
+    string_init(&str);
+    expect_same_int(NC_OK, (int) string_copy(&str, raw, (uint32_t) sizeof(raw)),
+                    "string_copy should accept a value with an embedded NUL");
+    expect_same_uint32_t((uint32_t) sizeof(raw), str.len,
+                         "string_copy should preserve the length");
+    expect_same_int('a', str.data[0], "string_copy should copy the first byte");
+    expect_same_int('\0', str.data[1], "string_copy should copy the embedded NUL");
+    expect_same_int('b', str.data[2], "string_copy should copy the last byte");
+    expect_same_int('\0', str.data[3], "string_copy should terminate the copy");
+    string_deinit(&str);
+}
+
 static void test_redis_parse_req_success_case(const char* data, int expected_type) {
     const int original_failures = failures;
     struct conn fake_client = {0};
@@ -587,6 +608,7 @@ int main(int argc, char **argv) {
     msg_init();
     log_init(7, NULL);
 
+    test_string_copy_embedded_nul();
     test_hash_algorithms();
     test_config_parsing();
     test_redis_parse_rsp_success();

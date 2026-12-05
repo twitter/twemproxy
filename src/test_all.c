@@ -73,6 +73,36 @@ static void test_config_parsing(void) {
     }
 }
 
+static void test_safe_snprintf_integers(void) {
+    char buf[64];
+    int n;
+
+    n = nc_safe_snprintf(buf, sizeof(buf), "%lld", (long long) INT64_MIN);
+    expect_same_int(20, n, "safe_snprintf: INT64_MIN should print 20 characters");
+    expect_same_int(0, strcmp(buf, "-9223372036854775808"),
+                    "safe_snprintf: INT64_MIN");
+
+    n = nc_safe_snprintf(buf, sizeof(buf), "%lld", (long long) INT64_MAX);
+    expect_same_int(19, n, "safe_snprintf: INT64_MAX should print 19 characters");
+    expect_same_int(0, strcmp(buf, "9223372036854775807"),
+                    "safe_snprintf: INT64_MAX");
+
+    nc_safe_snprintf(buf, sizeof(buf), "%llx", (long long) INT64_MIN);
+    expect_same_int(0, strcmp(buf, "8000000000000000"),
+                    "safe_snprintf: INT64_MIN as 64-bit hex");
+
+    nc_safe_snprintf(buf, sizeof(buf), "%x", (int) -1);
+    expect_same_int(0, strcmp(buf, "ffffffff"),
+                    "safe_snprintf: -1 as 32-bit hex");
+
+    nc_safe_snprintf(buf, sizeof(buf), "%d", (int) INT32_MIN);
+    expect_same_int(0, strcmp(buf, "-2147483648"), "safe_snprintf: INT32_MIN");
+
+    n = nc_safe_snprintf(buf, 5, "%lld", (long long) INT64_MIN);
+    expect_same_int(4, n, "safe_snprintf: truncation should report written length");
+    expect_same_int(0, strcmp(buf, "-922"), "safe_snprintf: truncation");
+}
+
 static void test_redis_parse_req_success_case(const char* data, int expected_type) {
     const int original_failures = failures;
     struct conn fake_client = {0};
@@ -587,6 +617,7 @@ int main(int argc, char **argv) {
     msg_init();
     log_init(7, NULL);
 
+    test_safe_snprintf_integers();
     test_hash_algorithms();
     test_config_parsing();
     test_redis_parse_rsp_success();

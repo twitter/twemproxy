@@ -70,11 +70,12 @@ string_duplicate(struct string *dst, const struct string *src)
     ASSERT(dst->len == 0 && dst->data == NULL);
     ASSERT(src->len != 0 && src->data != NULL);
 
-    dst->data = nc_strndup(src->data, src->len + 1);
+    dst->data = nc_alloc(src->len + 1);
     if (dst->data == NULL) {
         return NC_ENOMEM;
     }
 
+    nc_memcpy(dst->data, src->data, src->len);
     dst->len = src->len;
     dst->data[dst->len] = '\0';
 
@@ -87,11 +88,12 @@ string_copy(struct string *dst, const uint8_t *src, uint32_t srclen)
     ASSERT(dst->len == 0 && dst->data == NULL);
     ASSERT(src != NULL && srclen != 0);
 
-    dst->data = nc_strndup(src, srclen + 1);
+    dst->data = nc_alloc(srclen + 1);
     if (dst->data == NULL) {
         return NC_ENOMEM;
     }
 
+    nc_memcpy(dst->data, src, srclen);
     dst->len = srclen;
     dst->data[dst->len] = '\0';
 

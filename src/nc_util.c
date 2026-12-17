@@ -211,15 +211,18 @@ _nc_atoi(const uint8_t *line, size_t n)
     }
 
     for (value = 0; n--; line++) {
+        int digit;
+
         if (*line < '0' || *line > '9') {
             return -1;
         }
 
-        value = value * 10 + (*line - '0');
-    }
+        digit = *line - '0';
+        if (value > (INT_MAX - digit) / 10) {
+            return -1;
+        }
 
-    if (value < 0) {
-        return -1;
+        value = value * 10 + digit;
     }
 
     return value;

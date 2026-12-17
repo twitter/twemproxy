@@ -59,6 +59,23 @@ static void test_hash_algorithms(void) {
     expect_same_uint32_t(2667054752U, ketama_hash("server1-8", strlen("server1-8"), 3), "should have expected ketama_hash for server1-8 index 3");
 }
 
+static void test_nc_atoi(void) {
+    expect_same_int(0, nc_atoi("0", 1), "nc_atoi should parse 0");
+    expect_same_int(11211, nc_atoi("11211", 5), "nc_atoi should parse a port");
+    expect_same_int(2147483647, nc_atoi("2147483647", 10),
+                    "nc_atoi should parse INT_MAX");
+    expect_same_int(-1, nc_atoi("2147483648", 10),
+                    "nc_atoi should reject INT_MAX + 1");
+    expect_same_int(-1, nc_atoi("4294967296", 10),
+                    "nc_atoi should reject values that wrap to 0");
+    expect_same_int(-1, nc_atoi("4294967297", 10),
+                    "nc_atoi should reject values that wrap to 1");
+    expect_same_int(-1, nc_atoi("99999999999999999999", 20),
+                    "nc_atoi should reject very large values");
+    expect_same_int(-1, nc_atoi("12a", 3), "nc_atoi should reject non-digits");
+    expect_same_int(-1, nc_atoi("", 0), "nc_atoi should reject empty input");
+}
+
 static void test_config_parsing(void) {
     const char* conf_file = "../conf/nutcracker.yml";
     struct conf * conf = conf_create(conf_file);
@@ -588,6 +605,7 @@ int main(int argc, char **argv) {
     log_init(7, NULL);
 
     test_hash_algorithms();
+    test_nc_atoi();
     test_config_parsing();
     test_redis_parse_rsp_success();
     test_redis_parse_req_success();

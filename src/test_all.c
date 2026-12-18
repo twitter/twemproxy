@@ -53,6 +53,16 @@ static void test_hash_algorithms(void) {
     expect_same_uint32_t(3738850110U, hash_hsieh("apple", 5), "should have expected hsieh hash for key \"apple\"");
     expect_same_uint32_t(1442444624U, hash_jenkins("apple", 5), "should have expected jenkins hash for key \"apple\"");
     expect_same_uint32_t(4142305122U, hash_murmur("apple", 5), "should have expected murmur hash for key \"apple\"");
+    {
+        /* Keys come out of the request buffer at arbitrary offsets, so the hash must not
+         * depend on the alignment of the key. This used to load a word from an unaligned
+         * address, which is undefined behaviour and faults on strict-alignment targets. */
+        char aligned_key[8] = "apple";
+        char misaligned_key[9];
+        memcpy(misaligned_key + 1, "apple", 5);
+        expect_same_uint32_t(hash_murmur(aligned_key, 5), hash_murmur(misaligned_key + 1, 5),
+                             "murmur hash should not depend on the alignment of the key");
+    }
     /* The above have exactly the same result as libmemcached/tests/hash_results.h */
 
     expect_same_uint32_t(3853726576U, ketama_hash("server1-8", strlen("server1-8"), 0), "should have expected ketama_hash for server1-8 index 0");

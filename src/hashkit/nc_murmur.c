@@ -56,7 +56,19 @@ hash_murmur(const char *key, size_t length)
     const unsigned char * data = (const unsigned char *)key;
 
     while (length >= 4) {
-        unsigned int k = *(unsigned int *)data;
+        /*
+         * Assemble the 4 bytes instead of casting the pointer. A cast dereference
+         * assumes the address is 4-byte aligned and that the machine is little-endian.
+         * Keys reach this function straight out of the request buffer at arbitrary
+         * offsets, so the alignment assumption is not safe on strict-alignment
+         * targets, and on a big-endian host the same bytes loaded as a word give a
+         * different hash - which means a different server for the same key.
+         * GCC and Clang still compile this to a single 32-bit load on little-endian.
+         */
+        unsigned int k = ((unsigned int)data[0]) |
+                         ((unsigned int)data[1] << 8) |
+                         ((unsigned int)data[2] << 16) |
+                         ((unsigned int)data[3] << 24);
 
         k *= m;
         k ^= k >> r;

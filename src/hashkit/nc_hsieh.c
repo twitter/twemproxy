@@ -62,7 +62,7 @@ hash_hsieh(const char *key, size_t key_length)
     case 3:
         hash += get16bits (key);
         hash ^= hash << 16;
-        hash ^= (uint32_t)key[sizeof (uint16_t)] << 18;
+        hash ^= (uint32_t)(unsigned char)key[sizeof (uint16_t)] << 18;
         hash += hash >> 11;
         break;
 

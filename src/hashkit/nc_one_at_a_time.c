@@ -38,7 +38,7 @@ hash_one_at_a_time(const char *key, size_t key_length)
     uint32_t value = 0;
 
     while (key_length--) {
-        uint32_t val = (uint32_t) *ptr++;
+        uint32_t val = (uint32_t)(unsigned char)*ptr++;
         value += val;
         value += (value << 10);
         value ^= (value >> 6);

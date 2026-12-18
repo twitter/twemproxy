@@ -63,6 +63,11 @@ static void test_hash_algorithms(void) {
     expect_same_uint32_t(3035243581U, hash_fnv1_64("\xc3\xa9", 2), "fnv1_64 must hash high bytes as unsigned");
     expect_same_uint32_t(3071811073U, hash_fnv1a_64("\xc3\xa9", 2), "fnv1a_64 must hash high bytes as unsigned");
     expect_same_uint32_t(2928017647U, hash_one_at_a_time("\xc3\xa9", 2), "one_at_a_time must hash high bytes as unsigned");
+    /* hsieh mixes the third byte of a 3-byte tail with a shift, so a high byte
+     * there is sign-extended as well.  Reference value from Paul Hsieh's
+     * SuperFastHash with the byte read as unsigned. */
+    expect_same_uint32_t(2789968484U, hash_hsieh("\x41\x42\xc3", 3), "hsieh must hash a high tail byte as unsigned");
+
 
     expect_same_uint32_t(3853726576U, ketama_hash("server1-8", strlen("server1-8"), 0), "should have expected ketama_hash for server1-8 index 0");
     expect_same_uint32_t(2667054752U, ketama_hash("server1-8", strlen("server1-8"), 3), "should have expected ketama_hash for server1-8 index 3");

@@ -55,6 +55,15 @@ static void test_hash_algorithms(void) {
     expect_same_uint32_t(4142305122U, hash_murmur("apple", 5), "should have expected murmur hash for key \"apple\"");
     /* The above have exactly the same result as libmemcached/tests/hash_results.h */
 
+    /* Keys are binary and the reference implementations hash each byte as an
+     * unsigned value.  These are the FNV and Jenkins values for the two-byte
+     * UTF-8 key "\xc3\xa9" (e-acute), which libmemcached also produces. */
+    expect_same_uint32_t(3463954941U, hash_fnv1_32("\xc3\xa9", 2), "fnv1_32 must hash high bytes as unsigned");
+    expect_same_uint32_t(513665217U,  hash_fnv1a_32("\xc3\xa9", 2), "fnv1a_32 must hash high bytes as unsigned");
+    expect_same_uint32_t(3035243581U, hash_fnv1_64("\xc3\xa9", 2), "fnv1_64 must hash high bytes as unsigned");
+    expect_same_uint32_t(3071811073U, hash_fnv1a_64("\xc3\xa9", 2), "fnv1a_64 must hash high bytes as unsigned");
+    expect_same_uint32_t(2928017647U, hash_one_at_a_time("\xc3\xa9", 2), "one_at_a_time must hash high bytes as unsigned");
+
     expect_same_uint32_t(3853726576U, ketama_hash("server1-8", strlen("server1-8"), 0), "should have expected ketama_hash for server1-8 index 0");
     expect_same_uint32_t(2667054752U, ketama_hash("server1-8", strlen("server1-8"), 3), "should have expected ketama_hash for server1-8 index 3");
 }

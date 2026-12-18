@@ -30,7 +30,7 @@ hash_fnv1_64(const char *key, size_t key_length)
 
     for (x = 0; x < key_length; x++) {
       hash *= FNV_64_PRIME;
-      hash ^= (uint64_t)key[x];
+      hash ^= (uint64_t)(unsigned char)key[x];
     }
 
     return (uint32_t)hash;
@@ -43,7 +43,7 @@ hash_fnv1a_64(const char *key, size_t key_length)
     size_t x;
 
     for (x = 0; x < key_length; x++) {
-      uint32_t val = (uint32_t)key[x];
+      uint32_t val = (uint32_t)(unsigned char)key[x];
       hash ^= val;
       hash *= (uint32_t) FNV_64_PRIME;
     }
@@ -58,7 +58,7 @@ hash_fnv1_32(const char *key, size_t key_length)
     size_t x;
 
     for (x = 0; x < key_length; x++) {
-      uint32_t val = (uint32_t)key[x];
+      uint32_t val = (uint32_t)(unsigned char)key[x];
       hash *= FNV_32_PRIME;
       hash ^= val;
     }
@@ -73,7 +73,7 @@ hash_fnv1a_32(const char *key, size_t key_length)
     size_t x;
 
     for (x= 0; x < key_length; x++) {
-      uint32_t val = (uint32_t)key[x];
+      uint32_t val = (uint32_t)(unsigned char)key[x];
       hash ^= val;
       hash *= FNV_32_PRIME;
     }
